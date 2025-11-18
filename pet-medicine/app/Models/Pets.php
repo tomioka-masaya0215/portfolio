@@ -16,6 +16,11 @@ class Pets extends Model
      *
      */
     protected $primaryKey = 'pet_id';
+    protected $table = 'pets';
+
+    protected $casts = [
+        'birth_date' => 'date',
+    ];
 
     protected $fillable = [
         'user_id',
@@ -31,5 +36,10 @@ class Pets extends Model
 
     public function user(){
         return $this->belongsTo(User::class);
+    }
+
+    public function medicines()
+    {
+        return $this->hasMany(Medicines::class,'pet_id');
     }
 }

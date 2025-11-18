@@ -16,7 +16,7 @@ return new class extends Migration
             $table->unsignedBigInteger('user_id');
             $table->foreign('user_id')->references('id')->on('users');
             $table->unsignedBigInteger('pet_id');
-            $table->foreign('pet_id')->references('pet_id')->on('pets');
+            $table->foreign('pet_id')->references('pet_id')->on('pets')->onDelete('cascade');
             $table->string('medicine_name');
             $table->string('hospital_name');
             $table->string('dose');

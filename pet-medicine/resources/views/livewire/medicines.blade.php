@@ -1,17 +1,88 @@
 <div>
-    <button wire:click="openModal" type="button" class="w-full py-2 font-bold text-center border bg-black text-white rounded-2xl hover:bg-blue-700">
+    <div class="bg-white mt-2 justify-center items-center p-8 border text-gray-600 font-bold rounded-2xl">
+        <!-- ここにペットの情報を表示 -->
+        @if($pet)
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 justify-center">
+                    <img class="w-12 h-12 rounded-full" src="{{ Storage::url($pet->file_path) }}">
+                </div>
+                <div>
+                    <h3 class="text-black">{{$pet->pet_name}}</h3>
+                    <p class="text-sm">
+                        {{$pet->type}} / {{$pet->kind}}
+                    </p>
+                </div>
+            </div>
+        @endif
+    </div>
+    <button wire:click="openModal()" type="button" class="w-full mt-2 py-2 font-bold text-center border bg-black text-white rounded-2xl hover:bg-blue-700">
         ＋　投薬記録を追加
     </button>
-    <div class="mt-2 flex justify-center items-center p-8 border text-gray-400 font-bold rounded-2xl">
-        @if(true)
+    <div class="mt-2 justify-center items-center p-8 grid grid-cols-1 md:grid-cols-2 border text-gray-600 font-bold rounded-2xl">
+        @if($medicines->count()===0)
         <p>投薬記録が登録されていません。投薬記録を追加しましょう。</p>
         @endif
+        @foreach($medicines as $medicine)
+        <div class="p-4 transition-all hover:shadow-lg cursor-pointer rounded-xl border mx-2 mb-4 bg-white">
+            <div class="hidden">
+                {{$medicine->pet_id}}
+            </div>
+            <div class="hidden">
+                {{$medicine->medicine_id}}
+            </div>
+            <div class="flex p-2">
+                <img class="w-12 h-12 rounded-full" src="{{ Storage::url($medicine->file_path) }}">
+                <h1 class="p-4 text-lg font-semibold text-black">
+                    {{$medicine->medicine_name}}
+                </h1>
+                <!-- 終了バッジ -->
+                @if($medicine->medic_end_date < today())
+                    <span class="mt-4 h-6 bg-gray-300 text-black text-xs px-2 py-1 rounded flex-shrink-0">
+                        終了
+                    </span>
+                @endif
+                <div class="ml-auto">
+                    <button wire:click="" class="mt-4 h-6 bg-green-600 text-white text-xs px-2 py-1 rounded flex-shrink-0 hover:shadow-lg">詳細</button>
+                </div>
+            </div>
+            <hr class="w-full">
+            <div class="flex p-2 mt-2 text-sm">
+                <span>🏥</span>
+                <p class="mx-2">
+                    {{$medicine->hospital_name}}
+                </p>
+            </div>
+            <div class="flex p-2 text-sm">
+                <span>💊</span>
+                <p class="mx-2">
+                    {{$medicine->dosing_freq}} / {{$medicine->usage}}に{{$medicine->dose}}
+                </p>
+            </div>
+            <div class="flex p-2 text-sm">
+                <span>🗓️</span>
+                <p class="mx-2">
+                    {{$medicine->medic_start_date->format('Y年m月d日')}} 〜 {{$medicine->medic_end_date->format('Y年m月d日')}}
+                </p>
+            </div>
+            <div class="flex p-2 text-sm">
+                <span>📝</span>
+                <p class="mx-2">
+                    {{$medicine->memo}}
+                </p>
+                <button wire:click="deleteMedicine({{$medicine->medicine_id}})" wire:confirm="本当に削除してよろしいですか？" class="ml-auto h-6 bg-red-600 text-white text-xs px-2 py-1 rounded flex-shrink-0 hover:shadow-lg">削除</button>
+            </div>
+        </div>
+        @endforeach
+    </div>
+    <div class="mb-4">
+        {{$medicines->links()}}
     </div>
 
     <!-- ボタン押下時に登録モーダルを表示 -->
     @if($showModal)
         <div class="fixed z-10 inset-0 overflow-y-auto">
             <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+                <!-- モーダル表示時に背景をグレーアウト -->
                 <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity"></div>
 
                 <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
@@ -22,6 +93,7 @@
                         <div class="mt-2">
                             <form method="post" enctype="multipart/form-data">
                                 @csrf
+                                <input type="text" class="hidden" name="pet_id" value="{{$pet_id}}" wire:model="pet_id">
                                 <div class="mt-1">
                                     <div class="w-full flex flex-col">
                                         <label for="medicine_name" class="font-semibold mt-2">薬名</label>
@@ -109,10 +181,10 @@
                         </div>
                     </div>
                     <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse grid-cols-2">
-                        <button wire:click="submitModal" type="button" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-blue-500 text-base font-medium text-white">
+                        <button wire:click="submitModal" type="button" class="mx-2 mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-blue-500 text-base font-medium text-white">
                             登録
                         </button>
-                        <button wire:click="closeModal" type="button" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700">
+                        <button wire:click="closeModal" type="button" class="mx-2 mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700">
                             閉じる
                         </button>
                     </div>

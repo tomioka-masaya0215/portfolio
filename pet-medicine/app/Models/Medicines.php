@@ -16,6 +16,12 @@ class Medicines extends Model
      *
      */
     protected $primaryKey = 'medicine_id';
+    protected $table = 'medicines';
+
+    protected $casts = [
+        'medic_start_date' => 'date',
+        'medic_end_date' => 'date',
+    ];
 
     protected $fillable = [
         'user_id',
@@ -33,5 +39,9 @@ class Medicines extends Model
 
     public function user(){
         return $this->belongsTo(User::class);
+    }
+
+    public function pets(){
+        return $this->belongsTo(Pets::class,'pet_id');
     }
 }

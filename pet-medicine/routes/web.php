@@ -15,7 +15,6 @@ Route::get('/dashboard', function () {
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/pet_medicine',[HomeController::class, 'home'])->name('pet_medicine');
-    //Route::get('/pet_medicine',[HomeController::class, 'petsIndex'])->name('');
 });
 
 Route::middleware('auth')->group(function () {
